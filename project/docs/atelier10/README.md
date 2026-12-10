@@ -20,7 +20,7 @@ Pointcut : execution(* tn.esprit.autoloc.service..*(..))
 
 Depuis le dossier project, avec un arbre Git propre :
 
-    git apply docs/atelier10/demo.patch
+    git -C .. apply --directory=project project/docs/atelier10/demo.patch
 
 Demarrer MariaDB et Spring Boot, puis executer :
 
@@ -30,7 +30,7 @@ Adapter vehiculeId dans la collection si necessaire.
 
 Apres les tests, arreter Spring Boot et supprimer les modifications temporaires :
 
-    git apply -R docs/atelier10/demo.patch
+    git -C .. apply -R --directory=project project/docs/atelier10/demo.patch
 
 Les endpoints temporaires sont volontairement absents
 de la version finale, conformement aux consignes du TP.
