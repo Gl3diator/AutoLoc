@@ -1,0 +1,357 @@
+{
+  "info": {
+    "name": "AutoLoc - Atelier 6 - SOLID et GoF",
+    "description": "Strategy longue duree et annulation. Factory et Observer doivent aussi etre montres dans les tests Java.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "agence",
+      "value": ""
+    },
+    {
+      "key": "agence2",
+      "value": ""
+    },
+    {
+      "key": "vehicule",
+      "value": ""
+    },
+    {
+      "key": "client",
+      "value": ""
+    },
+    {
+      "key": "reservation",
+      "value": ""
+    },
+    {
+      "key": "employe",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "start",
+      "value": ""
+    },
+    {
+      "key": "end",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get(\"run\")) {",
+          "  pm.collectionVariables.set(\"run\", String(Date.now()).slice(-10));",
+          "}",
+          "function date(n) {",
+          "  const d = new Date();",
+          "  d.setDate(d.getDate() + n);",
+          "  return d.toISOString().slice(0,10);",
+          "}",
+          "pm.collectionVariables.set(\"today\", date(0));",
+          "pm.collectionVariables.set(\"start\", date(10));",
+          "pm.collectionVariables.set(\"end\", date(20));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Creer agence",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/agences",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Agence-{{run}}\",\n  \"ville\": \"Tunis\",\n  \"adresse\": \"Centre Ville\",\n  \"telephone\": \"12345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run\", String(Date.now()).slice(-10));",
+              "[\"agence\",\"agence2\",\"vehicule\",\"client\",\"reservation\",\"employe\"].forEach(k => pm.collectionVariables.unset(k));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {pm.response.to.have.status(201);});",
+              "if (pm.response.code === 201) {pm.collectionVariables.set(\"agence\", pm.response.json().id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creer vehicule",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/vehicules",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"immatriculation\": \"DEMO-{{run}}\",\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": 100,\n  \"statut\": \"DISPONIBLE\",\n  \"agenceId\": \"{{agence}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {pm.response.to.have.status(201);});",
+              "if (pm.response.code === 201) {pm.collectionVariables.set(\"vehicule\", pm.response.json().id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creer client",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/clients",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Demo-{{run}}\",\n  \"prenom\": \"Client\",\n  \"email\": \"demo-{{run}}@example.com\",\n  \"numPermis\": \"P-{{run}}\",\n  \"telephone\": \"12345678\",\n  \"dateInscription\": \"{{today}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {pm.response.to.have.status(201);});",
+              "if (pm.response.code === 201) {pm.collectionVariables.set(\"client\", pm.response.json().id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creer reservation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/reservations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": \"{{client}}\",\n  \"vehiculeId\": \"{{vehicule}}\",\n  \"dateDebut\": \"{{start}}\",\n  \"dateFin\": \"{{end}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {pm.response.to.have.status(201);});",
+              "if (pm.response.code === 201) {pm.collectionVariables.set(\"reservation\", pm.response.json().id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Strategy - Calcul tarif longue duree",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reservations/{{reservation}}/tarif",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Tarif positif\", function () {pm.expect(Number(pm.response.json()) > 0).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Annuler reservation",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/reservations/{{reservation}}/annuler",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verifier statut ANNULEE",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reservations/{{reservation}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Reservation annulee\", function () {pm.expect(pm.response.json().statut === \"ANNULEE\").to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage - reservations",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/reservations/{{reservation}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () {pm.response.to.have.status(204);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage - vehicules",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/vehicules/{{vehicule}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () {pm.response.to.have.status(204);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage - clients",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/clients/{{client}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () {pm.response.to.have.status(204);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage - agences",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () {pm.response.to.have.status(204);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

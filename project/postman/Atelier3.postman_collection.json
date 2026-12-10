@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "AutoLoc - Atelier 3 - Repositories CRUD",
+    "description": "Validation indirecte du repository par HTTP. Completer avec RepositoryCrudTests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "agence",
+      "value": ""
+    },
+    {
+      "key": "agence2",
+      "value": ""
+    },
+    {
+      "key": "vehicule",
+      "value": ""
+    },
+    {
+      "key": "client",
+      "value": ""
+    },
+    {
+      "key": "reservation",
+      "value": ""
+    },
+    {
+      "key": "employe",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "start",
+      "value": ""
+    },
+    {
+      "key": "end",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get(\"run\")) {",
+          "  pm.collectionVariables.set(\"run\", String(Date.now()).slice(-10));",
+          "}",
+          "function date(n) {",
+          "  const d = new Date();",
+          "  d.setDate(d.getDate() + n);",
+          "  return d.toISOString().slice(0,10);",
+          "}",
+          "pm.collectionVariables.set(\"today\", date(0));",
+          "pm.collectionVariables.set(\"start\", date(10));",
+          "pm.collectionVariables.set(\"end\", date(20));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Creer agence",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/agences",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Agence-{{run}}\",\n  \"ville\": \"Tunis\",\n  \"adresse\": \"Centre Ville\",\n  \"telephone\": \"12345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run\", String(Date.now()).slice(-10));",
+              "[\"agence\",\"agence2\",\"vehicule\",\"client\",\"reservation\",\"employe\"].forEach(k => pm.collectionVariables.unset(k));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {pm.response.to.have.status(201);});",
+              "if (pm.response.code === 201) {pm.collectionVariables.set(\"agence\", pm.response.json().id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Nom persiste\", function () {pm.expect(pm.response.json().nom === \"Agence-\" + pm.collectionVariables.get(\"run\")).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Agence-{{run}}\",\n  \"ville\": \"Sfax\",\n  \"adresse\": \"Centre Ville\",\n  \"telephone\": \"12345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verifier modification persistee",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Ville modifiee\", function () {pm.expect(pm.response.json().ville === \"Sfax\").to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage - agences",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () {pm.response.to.have.status(204);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verifier suppression",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () {pm.response.to.have.status(404);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

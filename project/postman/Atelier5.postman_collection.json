@@ -1,0 +1,442 @@
+{
+  "info": {
+    "name": "AutoLoc - Atelier 5 - REST Postman Swagger",
+    "description": "Demonstration HTTP GET POST PUT DELETE et codes 200 201 204 400 404.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "agence",
+      "value": ""
+    },
+    {
+      "key": "agence2",
+      "value": ""
+    },
+    {
+      "key": "vehicule",
+      "value": ""
+    },
+    {
+      "key": "client",
+      "value": ""
+    },
+    {
+      "key": "reservation",
+      "value": ""
+    },
+    {
+      "key": "employe",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "start",
+      "value": ""
+    },
+    {
+      "key": "end",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get(\"run\")) {",
+          "  pm.collectionVariables.set(\"run\", String(Date.now()).slice(-10));",
+          "}",
+          "function date(n) {",
+          "  const d = new Date();",
+          "  d.setDate(d.getDate() + n);",
+          "  return d.toISOString().slice(0,10);",
+          "}",
+          "pm.collectionVariables.set(\"today\", date(0));",
+          "pm.collectionVariables.set(\"start\", date(10));",
+          "pm.collectionVariables.set(\"end\", date(20));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Documentation OpenAPI",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v3/api-docs",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister agences",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/agences",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creer agence",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/agences",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Agence-{{run}}\",\n  \"ville\": \"Tunis\",\n  \"adresse\": \"Centre Ville\",\n  \"telephone\": \"12345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run\", String(Date.now()).slice(-10));",
+              "[\"agence\",\"agence2\",\"vehicule\",\"client\",\"reservation\",\"employe\"].forEach(k => pm.collectionVariables.unset(k));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {pm.response.to.have.status(201);});",
+              "if (pm.response.code === 201) {pm.collectionVariables.set(\"agence\", pm.response.json().id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET agence",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT agence",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Agence-{{run}}\",\n  \"ville\": \"Sousse\",\n  \"adresse\": \"Centre Ville\",\n  \"telephone\": \"12345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST invalide",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/agences",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {pm.response.to.have.status(400);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage - agences",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () {pm.response.to.have.status(204);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET apres suppression",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/agences/{{agence}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () {pm.response.to.have.status(404);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister vehicules",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vehicules",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister clients",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/clients",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister employes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/employes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister equipements",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/equipements",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister reservations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reservations",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister contrats",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/contrats",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister paiements",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/paiements",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister maintenances",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/maintenances",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {pm.response.to.have.status(200);});",
+              "pm.test(\"Liste JSON\", function () {pm.expect(Array.isArray(pm.response.json())).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
