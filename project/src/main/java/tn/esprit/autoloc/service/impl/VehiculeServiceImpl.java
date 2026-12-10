@@ -10,6 +10,8 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +19,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     private final IVehiculeRepository repository;
     private final IAgenceRepository agenceRepository;
+    private final VehiculeMapper vehiculeMapper;
 
     @Override
     public Vehicule create(Vehicule entity) {
@@ -103,4 +106,56 @@ public class VehiculeServiceImpl implements IVehiculeService {
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
+
+    private Agence resoudreAgence(Long agenceId) {
+        return agenceRepository.findById(agenceId)
+            .orElseThrow(() ->
+                new ResourceNotFoundException("Agence", agenceId));
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO creer(VehiculeDTO dto) {
+        Vehicule vehicule = vehiculeMapper.toEntity(dto);
+
+        // The mapper ignores JPA relationships.
+        // Resolve the provided agency ID through the repository.
+        if (dto.getAgenceId() != null) {
+            vehicule.setAgence(resoudreAgence(dto.getAgenceId()));
+        }
+
+        Vehicule saved = create(vehicule);
+        return vehiculeMapper.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public VehiculeDTO obtenirParId(Long id) {
+        return vehiculeMapper.toDto(findById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> listerToutes() {
+        return repository.findAll().stream()
+            .map(vehiculeMapper::toDto)
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO modifier(Long id, VehiculeDTO dto) {
+        Vehicule vehicule = vehiculeMapper.toEntity(dto);
+        Vehicule updated = update(id, vehicule);
+
+        if (dto.getAgenceId() != null) {
+            updated.setAgence(resoudreAgence(dto.getAgenceId()));
+            updated = repository.save(updated);
+        }
+
+        // Null agenceId on PUT preserves the existing association.
+        // Explicit unassignment remains the Part 1 PUT endpoint.
+        return vehiculeMapper.toDto(updated);
+    }
+
 }

@@ -2,8 +2,14 @@ package tn.esprit.autoloc.service;
 
 import java.util.List;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.web.dto.EmployeDTO;
 
 public interface IEmployeService {
+    EmployeDTO creer(EmployeDTO dto);
+    EmployeDTO obtenirParId(Long id);
+    List<EmployeDTO> listerToutes();
+    EmployeDTO modifier(Long id, EmployeDTO dto);
+
     Employe create(Employe entity);
     Employe findById(Long id);
     List<Employe> findAll();

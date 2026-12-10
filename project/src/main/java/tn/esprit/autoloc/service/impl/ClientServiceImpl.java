@@ -3,16 +3,20 @@ package tn.esprit.autoloc.service.impl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientDTO;
+import tn.esprit.autoloc.web.mapper.ClientMapper;
 
 @Service
 @RequiredArgsConstructor
 public class ClientServiceImpl implements IClientService {
 
     private final IClientRepository repository;
+    private final ClientMapper clientMapper;
 
     @Override
     public Client create(Client entity) {
@@ -73,4 +77,34 @@ public class ClientServiceImpl implements IClientService {
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
+
+    @Override
+    @Transactional
+    public ClientDTO creer(ClientDTO dto) {
+        Client client = clientMapper.toEntity(dto);
+        Client saved = create(client);
+        return clientMapper.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClientDTO obtenirParId(Long id) {
+        return clientMapper.toDto(findById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientDTO> listerToutes() {
+        return repository.findAll().stream()
+            .map(clientMapper::toDto)
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public ClientDTO modifier(Long id, ClientDTO dto) {
+        Client client = clientMapper.toEntity(dto);
+        return clientMapper.toDto(update(id, client));
+    }
+
 }

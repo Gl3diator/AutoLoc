@@ -3,16 +3,20 @@ package tn.esprit.autoloc.service.impl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDTO;
+import tn.esprit.autoloc.web.mapper.EquipementMapper;
 
 @Service
 @RequiredArgsConstructor
 public class EquipementServiceImpl implements IEquipementService {
 
     private final IEquipementRepository repository;
+    private final EquipementMapper equipementMapper;
 
     @Override
     public Equipement create(Equipement entity) {
@@ -67,4 +71,37 @@ public class EquipementServiceImpl implements IEquipementService {
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
+
+    @Override
+    @Transactional
+    public EquipementDTO creer(EquipementDTO dto) {
+        Equipement entity = equipementMapper.toEntity(dto);
+
+        Equipement saved = create(entity);
+        return equipementMapper.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EquipementDTO obtenirParId(Long id) {
+        return equipementMapper.toDto(findById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EquipementDTO> listerToutes() {
+        return repository.findAll().stream()
+            .map(equipementMapper::toDto)
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public EquipementDTO modifier(Long id, EquipementDTO dto) {
+        Equipement entity = equipementMapper.toEntity(dto);
+        Equipement saved = update(id, entity);
+
+        return equipementMapper.toDto(saved);
+    }
+
 }

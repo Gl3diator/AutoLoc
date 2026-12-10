@@ -10,6 +10,8 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEmployeRepository;
 import tn.esprit.autoloc.service.IEmployeService;
+import tn.esprit.autoloc.web.dto.EmployeDTO;
+import tn.esprit.autoloc.web.mapper.EmployeMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +19,7 @@ public class EmployeServiceImpl implements IEmployeService {
 
     private final IEmployeRepository repository;
     private final IAgenceRepository agenceRepository;
+    private final EmployeMapper employeMapper;
 
     @Override
     public Employe create(Employe entity) {
@@ -100,4 +103,50 @@ public class EmployeServiceImpl implements IEmployeService {
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
+
+    @Override
+    @Transactional
+    public EmployeDTO creer(EmployeDTO dto) {
+        Employe entity = employeMapper.toEntity(dto);
+
+        if (dto.getAgenceId() != null) {
+            entity.setAgence(agenceRepository.findById(dto.getAgenceId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Agence", dto.getAgenceId())));
+        }
+
+        Employe saved = create(entity);
+        return employeMapper.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EmployeDTO obtenirParId(Long id) {
+        return employeMapper.toDto(findById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeDTO> listerToutes() {
+        return repository.findAll().stream()
+            .map(employeMapper::toDto)
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public EmployeDTO modifier(Long id, EmployeDTO dto) {
+        Employe entity = employeMapper.toEntity(dto);
+        Employe saved = update(id, entity);
+
+        if (dto.getAgenceId() != null) {
+            saved.setAgence(agenceRepository.findById(dto.getAgenceId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Agence", dto.getAgenceId())));
+            saved = repository.save(saved);
+        }
+
+        return employeMapper.toDto(saved);
+    }
+
 }

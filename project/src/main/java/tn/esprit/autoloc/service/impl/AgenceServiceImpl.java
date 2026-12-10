@@ -3,16 +3,20 @@ package tn.esprit.autoloc.service.impl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.web.dto.AgenceDTO;
+import tn.esprit.autoloc.web.mapper.AgenceMapper;
 
 @Service
 @RequiredArgsConstructor
 public class AgenceServiceImpl implements IAgenceService {
 
     private final IAgenceRepository repository;
+    private final AgenceMapper agenceMapper;
 
     @Override
     public Agence create(Agence entity) {
@@ -70,4 +74,34 @@ public class AgenceServiceImpl implements IAgenceService {
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
+
+    @Override
+    @Transactional
+    public AgenceDTO creer(AgenceDTO dto) {
+        Agence agence = agenceMapper.toEntity(dto);
+        Agence saved = create(agence);
+        return agenceMapper.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AgenceDTO obtenirParId(Long id) {
+        return agenceMapper.toDto(findById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceDTO> listerToutes() {
+        return repository.findAll().stream()
+            .map(agenceMapper::toDto)
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public AgenceDTO modifier(Long id, AgenceDTO dto) {
+        Agence agence = agenceMapper.toEntity(dto);
+        return agenceMapper.toDto(update(id, agence));
+    }
+
 }

@@ -8,7 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Contrat;
+import jakarta.validation.Valid;
+import tn.esprit.autoloc.web.dto.ContratDTO;
+import org.springframework.http.ResponseEntity;
 import tn.esprit.autoloc.service.IContratService;
 
 import java.util.List;
@@ -24,8 +26,8 @@ public class ContratController {
     @GetMapping
     @Operation(summary = "Lister les contrats")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
-    public List<Contrat> findAll() {
-        return contratService.findAll();
+    public ResponseEntity<List<ContratDTO>> findAll() {
+        return ResponseEntity.ok(contratService.listerToutes());
     }
 
     @GetMapping("/{id}")
@@ -34,21 +36,21 @@ public class ContratController {
         @ApiResponse(responseCode = "200", description = "Contrat trouvé"),
         @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     })
-    public Contrat findById(
+    public ResponseEntity<ContratDTO> findById(
             @Parameter(description = "Identifiant du contrat")
             @PathVariable Long id) {
-        return contratService.findById(id);
+        return ResponseEntity.ok(contratService.obtenirParId(id));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer un contrat")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Contrat créé"),
         @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    public Contrat create(@RequestBody Contrat contrat) {
-        return contratService.create(contrat);
+    public ResponseEntity<ContratDTO> create(@Valid @RequestBody ContratDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(contratService.creer(dto));
     }
 
     @PutMapping("/{id}")
@@ -58,10 +60,10 @@ public class ContratController {
         @ApiResponse(responseCode = "400", description = "Données invalides"),
         @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     })
-    public Contrat update(
+    public ResponseEntity<ContratDTO> update(
             @PathVariable Long id,
-            @RequestBody Contrat contrat) {
-        return contratService.update(id, contrat);
+            @Valid @RequestBody ContratDTO dto) {
+        return ResponseEntity.ok(contratService.modifier(id, dto));
     }
 
     @DeleteMapping("/{id}")

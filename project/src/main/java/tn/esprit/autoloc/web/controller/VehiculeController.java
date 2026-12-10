@@ -7,8 +7,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
-import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import org.springframework.http.ResponseEntity;
 import tn.esprit.autoloc.service.IVehiculeService;
 
 import java.util.List;
@@ -24,8 +26,8 @@ public class VehiculeController {
     @GetMapping
     @Operation(summary = "Lister Véhicules")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
-    public List<Vehicule> findAll() {
-        return service.findAll();
+    public ResponseEntity<List<VehiculeDTO>> findAll() {
+        return ResponseEntity.ok(service.listerToutes());
     }
 
     @GetMapping("/{id}")
@@ -34,19 +36,19 @@ public class VehiculeController {
         @ApiResponse(responseCode = "200", description = "Ressource trouvée"),
         @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
-    public Vehicule findById(@PathVariable Long id) {
-        return service.findById(id);
+    public ResponseEntity<VehiculeDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.obtenirParId(id));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer Vehicule")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Ressource créée"),
         @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    public Vehicule create(@RequestBody Vehicule entity) {
-        return service.create(entity);
+    public ResponseEntity<VehiculeDTO> create(@Valid @RequestBody VehiculeDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(service.creer(dto));
     }
 
     @PutMapping("/{id}")
@@ -56,10 +58,10 @@ public class VehiculeController {
         @ApiResponse(responseCode = "400", description = "Données invalides"),
         @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
-    public Vehicule update(
+    public ResponseEntity<VehiculeDTO> update(
             @PathVariable Long id,
-            @RequestBody Vehicule entity) {
-        return service.update(id, entity);
+            @Valid @RequestBody VehiculeDTO dto) {
+        return ResponseEntity.ok(service.modifier(id, dto));
     }
 
     @PutMapping("/{id}/agence/{agenceId}")

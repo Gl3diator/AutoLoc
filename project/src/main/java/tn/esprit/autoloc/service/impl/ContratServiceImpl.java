@@ -2,11 +2,15 @@ package tn.esprit.autoloc.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.web.dto.ContratDTO;
+import tn.esprit.autoloc.web.mapper.ContratMapper;
 
 import java.util.List;
 import java.math.BigDecimal;
@@ -16,6 +20,8 @@ import java.math.BigDecimal;
 public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
+    private final IReservationRepository reservationRepository;
+    private final ContratMapper contratMapper;
 
     @Override
     public Contrat create(Contrat contrat) {
@@ -90,4 +96,52 @@ public class ContratServiceImpl implements IContratService {
     public boolean existsById(Long id) {
         return contratRepository.existsById(id);
     }
+
+    @Override
+    @Transactional
+    public ContratDTO creer(ContratDTO dto) {
+        Contrat contrat = contratMapper.toEntity(dto);
+
+        if (dto.getReservationId() != null) {
+            contrat.setReservation(reservationRepository
+                .findById(dto.getReservationId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Reservation", dto.getReservationId())));
+        }
+
+        Contrat saved = create(contrat);
+        return contratMapper.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ContratDTO obtenirParId(Long id) {
+        return contratMapper.toDto(findById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> listerToutes() {
+        return contratRepository.findAll().stream()
+            .map(contratMapper::toDto)
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public ContratDTO modifier(Long id, ContratDTO dto) {
+        Contrat contrat = contratMapper.toEntity(dto);
+        Contrat saved = update(id, contrat);
+
+        if (dto.getReservationId() != null) {
+            saved.setReservation(reservationRepository
+                .findById(dto.getReservationId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Reservation", dto.getReservationId())));
+            saved = contratRepository.save(saved);
+        }
+
+        return contratMapper.toDto(saved);
+    }
+
 }

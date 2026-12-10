@@ -7,8 +7,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
-import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.web.dto.ClientDTO;
+import org.springframework.http.ResponseEntity;
 import tn.esprit.autoloc.service.IClientService;
 
 import java.util.List;
@@ -24,8 +26,8 @@ public class ClientController {
     @GetMapping
     @Operation(summary = "Lister Clients")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
-    public List<Client> findAll() {
-        return service.findAll();
+    public ResponseEntity<List<ClientDTO>> findAll() {
+        return ResponseEntity.ok(service.listerToutes());
     }
 
     @GetMapping("/{id}")
@@ -34,19 +36,19 @@ public class ClientController {
         @ApiResponse(responseCode = "200", description = "Ressource trouvée"),
         @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
-    public Client findById(@PathVariable Long id) {
-        return service.findById(id);
+    public ResponseEntity<ClientDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.obtenirParId(id));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer Client")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Ressource créée"),
         @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    public Client create(@RequestBody Client entity) {
-        return service.create(entity);
+    public ResponseEntity<ClientDTO> create(@Valid @RequestBody ClientDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(service.creer(dto));
     }
 
     @PutMapping("/{id}")
@@ -56,10 +58,10 @@ public class ClientController {
         @ApiResponse(responseCode = "400", description = "Données invalides"),
         @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
-    public Client update(
+    public ResponseEntity<ClientDTO> update(
             @PathVariable Long id,
-            @RequestBody Client entity) {
-        return service.update(id, entity);
+            @Valid @RequestBody ClientDTO dto) {
+        return ResponseEntity.ok(service.modifier(id, dto));
     }
 
     @DeleteMapping("/{id}")
