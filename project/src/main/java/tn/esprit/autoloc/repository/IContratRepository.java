@@ -33,8 +33,7 @@ public interface IContratRepository
 
     @Query("""
         SELECT c FROM Contrat c
-        WHERE c.valide = true
-        AND c.reservation.dateFin BETWEEN :aujourdhui AND :dateLimite
+        WHERE c.reservation.dateFin BETWEEN :aujourdhui AND :dateLimite
         """)
     List<Contrat> trouverContratsAEcheanceProche(
         @Param("aujourdhui") LocalDate aujourdhui,

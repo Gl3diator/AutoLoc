@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "AutoLoc - Atelier 9 - Spring Scheduler",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Detection des echeances",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/test/scheduler/contrats-echeance"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Traitement execute\",()=>pm.expect(pm.response.text()).to.include(\"Traitement execute\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Liberation des vehicules",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/test/scheduler/liberation-vehicules"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Traitement execute\",()=>pm.expect(pm.response.text()).to.include(\"Traitement execute\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deuxieme execution - Idempotence",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/test/scheduler/liberation-vehicules"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Traitement execute\",()=>pm.expect(pm.response.text()).to.include(\"Traitement execute\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+/tmp/atelier9-app.log:2026-12-10T08:30:13.372+01:00  INFO 14449 --- [autoloc] [nio-8080-exec-1] t.e.a.s.ContratEcheanceScheduler         : [SCHEDULER] 0 contrat(s) detecte(s)
+/tmp/atelier9-app.log:2026-12-10T08:30:13.421+01:00  INFO 14449 --- [autoloc] [nio-8080-exec-2] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] 0 vehicule(s) libere(s)
+/tmp/atelier9-app.log:2026-12-10T08:30:22.529+01:00  INFO 14449 --- [autoloc] [nio-8080-exec-3] t.e.a.s.ContratEcheanceScheduler         : [SCHEDULER] 0 contrat(s) detecte(s)
+/tmp/atelier9-app.log:2026-12-10T08:30:22.566+01:00  INFO 14449 --- [autoloc] [nio-8080-exec-4] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] 0 vehicule(s) libere(s)
+/tmp/atelier9-final-app.log:2026-12-10T08:33:22.252+01:00  WARN 15969 --- [autoloc] [nio-8080-exec-1] t.e.a.s.ContratEcheanceScheduler         : [ALERTE ECHEANCE] Contrat #124 - reservation #101 - seuil 48h
+/tmp/atelier9-final-app.log:2026-12-10T08:33:22.253+01:00  INFO 15969 --- [autoloc] [nio-8080-exec-1] t.e.a.s.ContratEcheanceScheduler         : [SCHEDULER] 1 contrat(s) detecte(s)
+/tmp/atelier9-final-app.log:2026-12-10T08:33:22.319+01:00  INFO 15969 --- [autoloc] [nio-8080-exec-3] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] Reservation #99 terminee
+/tmp/atelier9-final-app.log:2026-12-10T08:33:22.319+01:00  INFO 15969 --- [autoloc] [nio-8080-exec-3] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] Vehicule A9-102204358954844160-EXPIRE libere
+/tmp/atelier9-final-app.log:2026-12-10T08:33:22.319+01:00  INFO 15969 --- [autoloc] [nio-8080-exec-3] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] 1 vehicule(s) libere(s)
+/tmp/atelier9-final-app.log:2026-12-10T08:33:22.346+01:00  INFO 15969 --- [autoloc] [nio-8080-exec-4] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] 0 vehicule(s) libere(s)
+/tmp/atelier9-cron.log:2026-12-10T08:32:00.080+01:00  INFO 15472 --- [autoloc] [   scheduling-1] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] Reservation #99 terminee
+/tmp/atelier9-cron.log:2026-12-10T08:32:00.080+01:00  INFO 15472 --- [autoloc] [   scheduling-1] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] Vehicule A9-102204358954844160-EXPIRE libere
+/tmp/atelier9-cron.log:2026-12-10T08:32:00.080+01:00  INFO 15472 --- [autoloc] [   scheduling-1] t.e.a.s.VehiculeReleaseScheduler         : [SCHEDULER] 1 vehicule(s) libere(s)
+/tmp/atelier9-cron.log:2026-12-10T08:32:00.097+01:00  WARN 15472 --- [autoloc] [   scheduling-1] t.e.a.s.ContratEcheanceScheduler         : [ALERTE ECHEANCE] Contrat #124 - reservation #101 - seuil 48h
+/tmp/atelier9-cron.log:2026-12-10T08:32:00.097+01:00  INFO 15472 --- [autoloc] [   scheduling-1] t.e.a.s.ContratEcheanceScheduler         : [SCHEDULER] 1 contrat(s) detecte(s)

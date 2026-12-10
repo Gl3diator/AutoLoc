@@ -54,13 +54,13 @@ public interface IVehiculeRepository
         JOIN v.reservations r
         WHERE v.statut = tn.esprit.autoloc.domain.enums.StatutVehicule.LOUE
         AND r.statut = tn.esprit.autoloc.domain.enums.StatutReservation.CONFIRMEE
-        AND r.dateFin <= :aujourdhui
+        AND r.dateFin < :aujourdhui
         AND NOT EXISTS (
             SELECT active FROM Reservation active
             WHERE active.vehicule = v
             AND active.statut = tn.esprit.autoloc.domain.enums.StatutReservation.CONFIRMEE
             AND active.dateDebut <= :aujourdhui
-            AND active.dateFin > :aujourdhui
+            AND active.dateFin >= :aujourdhui
         )
         """)
     List<Vehicule> trouverVehiculesAReleaser(
