@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service.impl;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -147,6 +153,14 @@ public class EmployeServiceImpl implements IEmployeService {
         }
 
         return employeMapper.toDto(saved);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeDTO> parAgence(String nomAgence) {
+        
+        return repository.findByAgenceNom(nomAgence).stream().map(employeMapper::toDto).toList();
     }
 
 }

@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service.impl;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -142,6 +148,14 @@ public class ContratServiceImpl implements IContratService {
         }
 
         return contratMapper.toDto(saved);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence() {
+        
+        return contratRepository.chiffreAffaireParAgence();
     }
 
 }

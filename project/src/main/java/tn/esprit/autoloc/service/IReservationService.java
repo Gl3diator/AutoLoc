@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -31,4 +37,9 @@ public interface IReservationService {
     long count();
 
     boolean existsById(Long id);
+
+    List<ReservationResponseDTO> parClient(Long clientId);
+
+    List<TopClientDTO> topClients(Pageable pageable);
+
 }

@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.web.dto.ContratDTO;
@@ -22,4 +28,7 @@ public interface IContratService {
 
     long count();
     boolean existsById(Long id);
+
+    List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence();
+
 }

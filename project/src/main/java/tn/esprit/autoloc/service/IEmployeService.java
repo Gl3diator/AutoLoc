@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import java.util.List;
 import tn.esprit.autoloc.domain.Employe;
@@ -20,4 +26,7 @@ public interface IEmployeService {
 
     long count();
     boolean existsById(Long id);
+
+    List<EmployeDTO> parAgence(String nomAgence);
+
 }

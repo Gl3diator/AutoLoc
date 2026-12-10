@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service.impl;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -252,6 +258,21 @@ public class ReservationServiceImpl implements IReservationService {
 
         Reservation saved = create(reservation);
         return versDto(saved);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> parClient(Long clientId) {
+        
+        return repository.findByClientIdClient(clientId).stream().map(r -> obtenirParId(r.getIdReservation())).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopClientDTO> topClients(Pageable pageable) {
+        
+        return repository.topClients(pageable);
     }
 
 }

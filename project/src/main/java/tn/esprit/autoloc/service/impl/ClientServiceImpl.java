@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service.impl;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -105,6 +111,14 @@ public class ClientServiceImpl implements IClientService {
     public ClientDTO modifier(Long id, ClientDTO dto) {
         Client client = clientMapper.toEntity(dto);
         return clientMapper.toDto(update(id, client));
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientDTO> parNom(String nom) {
+        
+        return repository.findByNomContaining(nom).stream().map(clientMapper::toDto).toList();
     }
 
 }

@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "AutoLoc - Atelier 8 - Validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "PARTIE I - Query Methods",
+      "item": [
+        {
+          "name": "01 - Vehicules par ville",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vehicules/ville?ville=Tunis"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Statut et pagination",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vehicules/statut?statut=DISPONIBLE&page=0&size=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Pagination : maximum 5 vehicules\", () => pm.expect(data.content.length).to.be.at.most(5));",
+                  "pm.test(\"Statut DISPONIBLE respecte\", () => data.content.forEach(v => pm.expect(v.statut).to.eql(\"DISPONIBLE\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Recherche clients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clients/recherche?nom=Ben"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Recherche agences",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agences/ville?ville=Tunis"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Employes par agence",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employes/agence?nomAgence=AutoLoc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Reservations par client",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/client?clientId=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Recherche sans resultat",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vehicules/ville?ville=VILLE_INEXISTANTE_999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Liste vide attendue\", () => pm.expect(data).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PARTIE II - JPQL",
+      "item": [
+        {
+          "name": "08 - JPQL : disponibilite",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vehicules/disponibles?ville=Tunis&categorie=CITADINE&dateDebut=2027-01-01&dateFin=2027-01-05"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));",
+                  "pm.test(\"Categorie et statut respectes\", () => data.forEach(v => {pm.expect(v.categorie).to.eql(\"CITADINE\");pm.expect(v.statut).to.eql(\"DISPONIBLE\");}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - JPQL : Top 5 clients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/top-clients?limit=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));",
+                  "pm.test(\"Maximum 5 clients\", () => pm.expect(data.length).to.be.at.most(5));",
+                  "pm.test(\"Projection DTO et COUNT\", () => data.forEach(c => pm.expect(c).to.have.all.keys(\"clientId\",\"nom\",\"prenom\",\"nombreReservations\")));",
+                  "pm.test(\"Classement decroissant\", () => {for(let i=1;i<data.length;i++) pm.expect(data[i-1].nombreReservations).to.be.at.least(data[i].nombreReservations);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - JPQL : Chiffre affaires",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/chiffre-affaires-agences"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 - Requete reussie\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Retour JSON sous forme de liste\", () => pm.expect(data).to.be.an(\"array\"));",
+                  "pm.test(\"Projection DTO et SUM\", () => data.forEach(a => pm.expect(a).to.have.all.keys(\"agenceId\",\"nomAgence\",\"chiffreAffaires\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

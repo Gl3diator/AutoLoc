@@ -1,4 +1,10 @@
 package tn.esprit.autoloc.service.impl;
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.autoloc.domain.enums.*;
+import tn.esprit.autoloc.web.dto.*;
+
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -156,6 +162,31 @@ public class VehiculeServiceImpl implements IVehiculeService {
         // Null agenceId on PUT preserves the existing association.
         // Explicit unassignment remains the Part 1 PUT endpoint.
         return vehiculeMapper.toDto(updated);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> parVille(String ville) {
+        
+        return repository.findByAgenceVille(ville).stream().map(vehiculeMapper::toDto).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<VehiculeDTO> parStatut(StatutVehicule statut, Pageable pageable) {
+        
+        return repository.findByStatut(statut,pageable).map(vehiculeMapper::toDto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> disponibles(String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+        
+        if (dateFin.isBefore(dateDebut))
+            throw new IllegalArgumentException("Periode invalide");
+
+        return repository.rechercherVehiculesDisponibles(ville,categorie,dateDebut,dateFin).stream().map(vehiculeMapper::toDto).toList();
     }
 
 }
