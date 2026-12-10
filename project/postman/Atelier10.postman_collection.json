@@ -1,0 +1,76 @@
+{
+  "info": {
+    "name": "AutoLoc - Atelier 10 - Spring AOP",
+    "description": "Tests des trois aspects avant suppression des endpoints temporaires du TP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "vehiculeId",
+      "value": "200"
+    }
+  ],
+  "item": [
+    {
+      "name": "TP01 - Journalisation",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vehicules/{{vehiculeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Vehicule correct\",()=>pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"vehiculeId\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TP02 - Performance",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vehicules/test-performance"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Duree superieure a 1000 ms\",()=>pm.expect(pm.response.responseTime).to.be.above(1000));",
+              "pm.test(\"Test termine\",()=>pm.expect(pm.response.text()).to.include(\"Nombre\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TP03 - Exception volontaire",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/agences/test-exception"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Erreur HTTP attendue\",()=>pm.expect(pm.response.code).to.be.within(400,599));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

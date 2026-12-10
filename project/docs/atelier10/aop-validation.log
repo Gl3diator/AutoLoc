@@ -1,0 +1,25 @@
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] tn.esprit.autoloc.aspect.LoggingAspect   : Appel de getCode avec les paramètres : []
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] t.e.autoloc.aspect.PerformanceAspect     : Temps d'exécution de getCode : 0 ms
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] tn.esprit.autoloc.aspect.LoggingAspect   : Fin d'exécution de getCode
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] tn.esprit.autoloc.aspect.LoggingAspect   : Appel de getCode avec les paramètres : []
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] t.e.autoloc.aspect.PerformanceAspect     : Temps d'exécution de getCode : 0 ms
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] tn.esprit.autoloc.aspect.LoggingAspect   : Fin d'exécution de getCode
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] tn.esprit.autoloc.aspect.LoggingAspect   : Appel de getCode avec les paramètres : []
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] t.e.autoloc.aspect.PerformanceAspect     : Temps d'exécution de getCode : 0 ms
+2026-12-10T08:37:10.466+01:00  INFO 19245 --- [autoloc] [  restartedMain] tn.esprit.autoloc.aspect.LoggingAspect   : Fin d'exécution de getCode
+2026-12-10T08:37:20.652+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-2] tn.esprit.autoloc.aspect.LoggingAspect   : Appel de obtenirParId avec les paramètres : [200]
+2026-12-10T08:37:20.679+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-2] t.e.autoloc.aspect.PerformanceAspect     : Temps d'exécution de obtenirParId : 26 ms
+2026-12-10T08:37:20.679+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-2] tn.esprit.autoloc.aspect.LoggingAspect   : Fin d'exécution de obtenirParId
+2026-12-10T08:37:20.753+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-3] tn.esprit.autoloc.aspect.LoggingAspect   : Appel de testerPerformanceAOP avec les paramètres : []
+2026-12-10T08:37:22.253+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-3] t.e.autoloc.aspect.PerformanceAspect     : Temps d'exécution de testerPerformanceAOP : 1500 ms
+2026-12-10T08:37:22.253+01:00  WARN 19245 --- [autoloc] [nio-8080-exec-3] t.e.autoloc.aspect.PerformanceAspect     : ALERTE PERFORMANCE : testerPerformanceAOP a dépassé 1000 ms
+2026-12-10T08:37:22.253+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-3] tn.esprit.autoloc.aspect.LoggingAspect   : Fin d'exécution de testerPerformanceAOP
+2026-12-10T08:37:22.270+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-4] tn.esprit.autoloc.aspect.LoggingAspect   : Appel de testerExceptionAOP avec les paramètres : []
+2026-12-10T08:37:22.270+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-4] t.e.autoloc.aspect.PerformanceAspect     : Temps d'exécution de testerExceptionAOP : 0 ms
+2026-12-10T08:37:22.270+01:00  INFO 19245 --- [autoloc] [nio-8080-exec-4] tn.esprit.autoloc.aspect.LoggingAspect   : Fin d'exécution de testerExceptionAOP
+2026-12-10T08:37:22.270+01:00 ERROR 19245 --- [autoloc] [nio-8080-exec-4] t.e.a.aspect.ExceptionHandlingAspect     : Exception dans la méthode testerExceptionAOP : Exception volontaire pour tester ExceptionHandlingAspect
+java.lang.IllegalStateException: Exception volontaire pour tester ExceptionHandlingAspect
+	at tn.esprit.autoloc.aspect.PerformanceAspect.mesurerPerformance(PerformanceAspect.java:21) ~[classes/:na]
+2026-12-10T08:37:22.273+01:00 ERROR 19245 --- [autoloc] [nio-8080-exec-4] o.a.c.c.C.[.[.[.[dispatcherServlet]      : Servlet.service() for servlet [dispatcherServlet] in context with path [/api] threw exception [Request processing failed: java.lang.IllegalStateException: Exception volontaire pour tester ExceptionHandlingAspect] with root cause
+java.lang.IllegalStateException: Exception volontaire pour tester ExceptionHandlingAspect
+	at tn.esprit.autoloc.aspect.PerformanceAspect.mesurerPerformance(PerformanceAspect.java:21) ~[classes/:na]

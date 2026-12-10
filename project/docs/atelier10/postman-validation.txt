@@ -1,0 +1,42 @@
+Running your collection...
+postman
+
+AutoLoc - Atelier 10 - Spring AOP
+
+Root TP01 - Journalisation
+
+  GET http://localhost:8080/api/vehicules/200 [200 OK, 329 B, 125 ms]
+  Pass  HTTP 200
+  Pass  Vehicule correct
+
+Root TP02 - Performance
+
+  GET http://localhost:8080/api/vehicules/test-performance [200 OK, 211 B, 1506 ms]
+  Pass  HTTP 200
+  Pass  Duree superieure a 1000 ms
+  Pass  Test termine
+
+Root TP03 - Exception volontaire
+
+  GET http://localhost:8080/api/agences/test-exception [500 Internal Server Error, 7.59 KB, 17 ms]
+  Pass  Erreur HTTP attendue
+
+--------------------------------------------------------------------------
+|                         |              executed |               failed |
+--------------------------+-----------------------+-----------------------
+|              iterations |                     1 |                    0 |
+--------------------------+-----------------------+-----------------------
+|                requests |                     3 |                    0 |
+--------------------------+-----------------------+-----------------------
+|            test-scripts |                     3 |                    0 |
+--------------------------+-----------------------+-----------------------
+|      prerequest-scripts |                     0 |                    0 |
+--------------------------+-----------------------+-----------------------
+|              assertions |                     6 |                    0 |
+--------------------------------------------------------------------------
+| total run duration: 1692 ms                                            |
+--------------------------------------------------------------------------
+| total data received: 7.65 KB (approx)                                  |
+--------------------------------------------------------------------------
+| average response time: 549 ms [min: 17 ms, max: 1506 ms, s.d.: 677 ms] |
+--------------------------------------------------------------------------

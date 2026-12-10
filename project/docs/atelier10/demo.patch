@@ -1,0 +1,98 @@
+diff --git a/src/main/java/tn/esprit/autoloc/service/IAgenceService.java b/src/main/java/tn/esprit/autoloc/service/IAgenceService.java
+index 83a69ff..d0291f4 100644
+--- a/src/main/java/tn/esprit/autoloc/service/IAgenceService.java
++++ b/src/main/java/tn/esprit/autoloc/service/IAgenceService.java
+@@ -27,4 +27,7 @@ public interface IAgenceService {
+ 
+     List<AgenceDTO> parVille(String ville);
+ 
++
++    void testerExceptionAOP();
++
+ }
+diff --git a/src/main/java/tn/esprit/autoloc/service/IVehiculeService.java b/src/main/java/tn/esprit/autoloc/service/IVehiculeService.java
+index b0d2705..0c6c38a 100644
+--- a/src/main/java/tn/esprit/autoloc/service/IVehiculeService.java
++++ b/src/main/java/tn/esprit/autoloc/service/IVehiculeService.java
+@@ -33,4 +33,7 @@ public interface IVehiculeService {
+ 
+     List<VehiculeDTO> disponibles(String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin);
+ 
++
++    long testerPerformanceAOP();
++
+ }
+diff --git a/src/main/java/tn/esprit/autoloc/service/impl/AgenceServiceImpl.java b/src/main/java/tn/esprit/autoloc/service/impl/AgenceServiceImpl.java
+index eaefba1..7501348 100644
+--- a/src/main/java/tn/esprit/autoloc/service/impl/AgenceServiceImpl.java
++++ b/src/main/java/tn/esprit/autoloc/service/impl/AgenceServiceImpl.java
+@@ -118,4 +118,12 @@ public class AgenceServiceImpl implements IAgenceService {
+         return repository.findByVille(ville).stream().map(agenceMapper::toDto).toList();
+     }
+ 
++
++    @Override
++    public void testerExceptionAOP() {
++        throw new IllegalStateException(
++            "Exception volontaire pour tester ExceptionHandlingAspect"
++        );
++    }
++
+ }
+diff --git a/src/main/java/tn/esprit/autoloc/service/impl/VehiculeServiceImpl.java b/src/main/java/tn/esprit/autoloc/service/impl/VehiculeServiceImpl.java
+index 1f3e05f..976660f 100644
+--- a/src/main/java/tn/esprit/autoloc/service/impl/VehiculeServiceImpl.java
++++ b/src/main/java/tn/esprit/autoloc/service/impl/VehiculeServiceImpl.java
+@@ -189,4 +189,17 @@ public class VehiculeServiceImpl implements IVehiculeService {
+         return repository.rechercherVehiculesDisponibles(ville,categorie,dateDebut,dateFin).stream().map(vehiculeMapper::toDto).toList();
+     }
+ 
++
++    @Override
++    public long testerPerformanceAOP() {
++        long debut = System.nanoTime();
++        long compteur = 0;
++
++        while (System.nanoTime() - debut < 1_500_000_000L) {
++            compteur++;
++        }
++
++        return compteur;
++    }
++
+ }
+diff --git a/src/main/java/tn/esprit/autoloc/web/controller/AgenceController.java b/src/main/java/tn/esprit/autoloc/web/controller/AgenceController.java
+index 97024ba..1ede6e4 100644
+--- a/src/main/java/tn/esprit/autoloc/web/controller/AgenceController.java
++++ b/src/main/java/tn/esprit/autoloc/web/controller/AgenceController.java
+@@ -74,4 +74,11 @@ public class AgenceController {
+     public void deleteById(@PathVariable Long id) {
+         service.deleteById(id);
+     }
++
++    @GetMapping("/test-exception")
++    public ResponseEntity<Void> testerExceptionAOP() {
++        service.testerExceptionAOP();
++        return ResponseEntity.noContent().build();
++    }
++
+ }
+diff --git a/src/main/java/tn/esprit/autoloc/web/controller/VehiculeController.java b/src/main/java/tn/esprit/autoloc/web/controller/VehiculeController.java
+index e842881..57092b9 100644
+--- a/src/main/java/tn/esprit/autoloc/web/controller/VehiculeController.java
++++ b/src/main/java/tn/esprit/autoloc/web/controller/VehiculeController.java
+@@ -88,4 +88,14 @@ public class VehiculeController {
+     public void deleteById(@PathVariable Long id) {
+         service.deleteById(id);
+     }
++
++    @GetMapping("/test-performance")
++    public ResponseEntity<String> testerPerformanceAOP() {
++        long iterations = service.testerPerformanceAOP();
++
++        return ResponseEntity.ok(
++            "Test terminé. Nombre d'itérations : " + iterations
++        );
++    }
++
+ }
